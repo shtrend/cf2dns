@@ -1,24 +1,34 @@
-name: 'GitHub Actions CloudFlare2DNSPod Bot'
+name: 'GitHub Actions CloudFlare2DNS Bot'
 
 on:
   push:
-    branches: 
+    branches:
       - main
   schedule:
     - cron: '*/16 * * * *'
+  workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: 'Checkout'
         uses: actions/checkout@v3
+
       - name: 'Set up Python'
         uses: actions/setup-python@v4
         with:
           python-version: '3.12'
+
       - name: 'Install dependencies'
-        run: if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+        run: |
+          if [ -f requirements.txt ]; then
+            python -m pip install --upgrade pip
+            python -m pip install -r requirements.txt
+          fi
+
       - name: 'run cf2dns'
         env:
           CONFIG: ${{ secrets.CONFIG }}
